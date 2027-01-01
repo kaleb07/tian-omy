@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import { Playfair_Display } from "next/font/google";
-import { copy } from "@/lib/copy";
+import { copyV3 } from "@/lib/copy-v3";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,8 +16,8 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: copy.meta.title,
-  description: copy.meta.description,
+  title: copyV3.meta.title,
+  description: copyV3.meta.description,
 };
 
 export const viewport: Viewport = {

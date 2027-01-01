@@ -20,9 +20,6 @@ export function InvitationAppV3() {
   const [opened, setOpened] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
-  // Musik berhenti sementara saat tab tersembunyi atau video galeri diputar,
-  // tanpa mengubah pilihan tamu (musicOn).
-  const videoPlayingRef = useRef(false);
 
   useEffect(() => {
     document.body.style.overflow = opened ? "" : "hidden";
@@ -32,9 +29,10 @@ export function InvitationAppV3() {
   }, [opened]);
 
   useEffect(() => {
+    // Jeda saat tab tersembunyi, lanjut lagi hanya bila tamu memang menyalakan musik.
     function syncWithVisibility() {
       if (document.hidden) audioRef.current?.pause();
-      else if (musicOn && !videoPlayingRef.current) audioRef.current?.play().catch(() => {});
+      else if (musicOn) audioRef.current?.play().catch(() => {});
     }
     document.addEventListener("visibilitychange", syncWithVisibility);
     return () => document.removeEventListener("visibilitychange", syncWithVisibility);
@@ -69,7 +67,7 @@ export function InvitationAppV3() {
       <audio ref={audioRef} src={weddingV3.music} loop preload="auto" />
 
       <div className="fixed inset-y-0 left-0 right-125 hidden min-[1025px]:block" aria-hidden="true">
-        <Image src={weddingV3.photos.cover} alt="" fill sizes="(min-width: 1025px) 75vw, 1px" className="object-cover" />
+        <Image src={weddingV3.photos.desktopPanel} alt="" fill sizes="(min-width: 1025px) 75vw, 1px" className="object-cover object-[50%_20%]" />
         <div className="absolute inset-0 bg-black/25" />
       </div>
 
@@ -80,16 +78,7 @@ export function InvitationAppV3() {
         <HeroV3 />
         <CoupleV3 />
         <StoryEventV3 />
-        <GalleryV3
-          onVideoPlay={() => {
-            videoPlayingRef.current = true;
-            audioRef.current?.pause();
-          }}
-          onVideoStop={() => {
-            videoPlayingRef.current = false;
-            if (musicOn && !document.hidden) audioRef.current?.play().catch(() => {});
-          }}
-        />
+        <GalleryV3 />
         <RsvpWishesV3 guestName={guestName} />
         <GiftV3 />
         <ClosingV3 />

@@ -1,9 +1,9 @@
-import { coupleNames } from "./config-v3";
+import { coupleNames, weddingDate } from "./config-v3";
 
 export const copyV3 = {
   meta: {
     title: `The Wedding of ${coupleNames}`,
-    description: `Undangan pernikahan ${coupleNames}`,
+    description: `${weddingDate.long}. Dengan penuh sukacita, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan doa restu di hari pernikahan kami.`,
   },
   cover: {
     kicker: "The Wedding Of",
@@ -54,7 +54,6 @@ export const copyV3 = {
     attendance: "Konfirmasi Kehadiran",
     yes: "Hadir",
     no: "Tidak Hadir",
-    guestCount: "Jumlah Tamu",
     submit: "Kirim",
     submitting: "Mengirim...",
     success: "Terima kasih, konfirmasi dan ucapan Anda sudah kami terima.",

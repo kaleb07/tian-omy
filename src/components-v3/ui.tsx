@@ -42,22 +42,69 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
   );
 }
 
-/** Foto latar yang diam di layar selama konten section-nya bergulir. */
-export function PinnedPhoto({
-  src,
-  overlay = "bg-black/50",
-  priority = false,
-}: {
-  src: string;
-  overlay?: string;
-  priority?: boolean;
-}) {
+const SLIDE_SECONDS = 6;
+const FADE_SECONDS = 1.5;
+
+/**
+ * Tiga foto latar yang muncul bergantian sambil membesar perlahan, dan diam di layar
+ * selama konten section-nya bergulir. Waktunya terikat dengan keyframes
+ * `slideshow-zoom-in` di globals.css, yang dihitung untuk tepat 3 foto.
+ */
+export function PinnedSlideshow({ photos, overlay }: { photos: [string, string, string]; overlay: string }) {
   return (
     <div className="absolute inset-0 -z-10" aria-hidden="true">
       <div className="sticky top-0 h-lvh max-h-full overflow-hidden">
-        <Image src={src} alt="" fill priority={priority} sizes={PHOTO_SIZES} className="object-cover" />
+        {photos.map((src, index) => (
+          <div
+            key={src}
+            className="absolute inset-0 motion-reduce:animate-none!"
+            style={{
+              // Tanpa animasi (reduced motion), hanya foto pertama yang terlihat.
+              opacity: index === 0 ? 1 : 0,
+              animation: `slideshow-zoom-in ${SLIDE_SECONDS * photos.length}s linear ${
+                index * SLIDE_SECONDS - FADE_SECONDS
+              }s infinite backwards`,
+            }}
+          >
+            <Image src={src} alt="" fill sizes={PHOTO_SIZES} className="object-cover" />
+          </div>
+        ))}
         <div className={`absolute inset-0 ${overlay}`} />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Foto tegak (2:3) yang memenuhi area induknya tanpa memotong sisi kiri dan kanan.
+ * Area lebih ramping dari foto: foto utuh menempel di bawah, lalu tepi atasnya (dinding polos)
+ * diregangkan untuk mengisi sisanya. Area lebih lebar: foto memenuhi area seperti biasa.
+ */
+export function FittedPhoto({
+  src,
+  sizes,
+  overlay,
+  priority = false,
+}: {
+  src: string;
+  sizes: string;
+  overlay: string;
+  priority?: boolean;
+}) {
+  const wallExtension = src.replace(
+    "/image/upload/",
+    "/image/upload/c_crop,g_north,h_0.05,w_1.0/c_scale,w_400/e_blur:600,f_auto,q_auto/",
+  );
+  return (
+    <div className="absolute inset-0 -z-10 overflow-hidden @container-[size]" aria-hidden="true">
+      <div
+        className="absolute inset-0 bg-size-[100%_100%]"
+        style={{ backgroundImage: `url("${wallExtension}")` }}
+      />
+      <div className="absolute inset-x-0 bottom-0 aspect-2/3 mask-[linear-gradient(transparent,black_15%)] [@container(min-aspect-ratio:2/3)]:top-0 [@container(min-aspect-ratio:2/3)]:aspect-auto [@container(min-aspect-ratio:2/3)]:mask-none">
+        <Image src={src} alt="" fill priority={priority} sizes={sizes} className="object-cover object-[50%_20%]" />
+      </div>
+      <div className={`absolute inset-0 ${overlay}`} />
     </div>
   );
 }

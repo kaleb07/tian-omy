@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import cloudinaryLoader from "@/lib/cloudinary-loader";
 import { weddingV3 } from "@/lib/config-v3";
 import { copyV3 } from "@/lib/copy-v3";
 import { Reveal, headingClass } from "./ui";
@@ -10,23 +9,43 @@ import { Reveal, headingClass } from "./ui";
 const images = weddingV3.gallery;
 const SWIPE_THRESHOLD_PX = 40;
 
-/** Baris berisi 3 dan 2 foto bergantian; baris 2 foto lebarnya bergantian. */
-function buildRows(total: number) {
-  const rows: { indexes: number[]; columns: string }[] = [];
+const altText = (index: number) => `Foto ${index + 1}`;
+
+const SMALL = "aspect-2/3";
+
+/**
+ * Pola grid (3 kolom) yang dipakai bergantian; tiap entri adalah kelas satu foto.
+ * Foto besar 2x2 tetap berasio 2:3, jadi hanya foto selebar layar yang sedikit terpotong atas-bawahnya.
+ */
+const PATTERNS = [
+  // Tiga foto sejajar
+  [SMALL, SMALL, SMALL],
+  // Satu besar di kiri, dua kecil bertumpuk di kanan
+  ["col-span-2 row-span-2", SMALL, SMALL],
+  // Dua kecil bertumpuk di kiri, satu besar di kanan
+  [`col-start-1 row-start-1 ${SMALL}`, `col-start-1 row-start-2 ${SMALL}`, "col-span-2 col-start-2 row-span-2 row-start-1"],
+  // Satu foto selebar layar
+  ["col-span-3 aspect-square"],
+];
+
+function buildBlocks(total: number) {
+  const blocks: { index: number; className: string }[][] = [];
   let start = 0;
   while (start < total) {
-    const row = rows.length;
-    const size = Math.min(row % 2 === 0 ? 3 : 2, total - start);
-    const columns = size === 3 ? "1fr 1fr 1fr" : size === 1 ? "1fr" : row % 4 === 1 ? "3fr 2fr" : "2fr 3fr";
-    rows.push({ indexes: Array.from({ length: size }, (_, i) => start + i), columns });
-    start += size;
+    const pattern = PATTERNS[blocks.length % PATTERNS.length];
+    const remaining = total - start;
+    // Sisa foto yang tidak cukup untuk satu pola ditampilkan sejajar.
+    const classes = remaining >= pattern.length ? pattern : Array<string>(remaining).fill(SMALL);
+    const first = start;
+    blocks.push(classes.map((className, i) => ({ index: first + i, className })));
+    start += classes.length;
   }
-  return rows;
+  return blocks;
 }
 
-const rows = buildRows(images.length);
+const blocks = buildBlocks(images.length);
 
-export function GalleryV3({ onVideoPlay, onVideoStop }: { onVideoPlay: () => void; onVideoStop: () => void }) {
+export function GalleryV3() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const touchStartX = useRef(0);
   const [active, setActive] = useState(0);
@@ -47,41 +66,24 @@ export function GalleryV3({ onVideoPlay, onVideoStop }: { onVideoPlay: () => voi
         <p className="mx-auto mt-4 max-w-xs text-sm leading-6 text-white/85">{copyV3.gallery.subtitle}</p>
       </Reveal>
 
-      <Reveal className="mt-10">
-        <video
-          controls
-          playsInline
-          preload="none"
-          poster={cloudinaryLoader({ src: weddingV3.galleryVideo.poster, width: 1000 })}
-          onPlay={onVideoPlay}
-          onPause={onVideoStop}
-          className="aspect-video w-full rounded-xl bg-black object-cover"
-        >
-          <source src={weddingV3.galleryVideo.src} type="video/mp4" />
-        </video>
-      </Reveal>
-
-      <div className="mt-2 flex flex-col gap-2">
-        {rows.map((row) => (
-          <Reveal key={row.indexes[0]}>
-            <div
-              className={`grid gap-2 ${row.indexes.length === 3 ? "h-46" : "h-70"}`}
-              style={{ gridTemplateColumns: row.columns }}
-            >
-              {row.indexes.map((index) => (
+      <div className="mt-10 flex flex-col gap-2">
+        {blocks.map((block) => (
+          <Reveal key={block[0].index}>
+            <div className="grid grid-cols-3 gap-2">
+              {block.map(({ index, className }) => (
                 <button
-                  key={images[index].src}
+                  key={images[index]}
                   type="button"
                   onClick={() => open(index)}
-                  aria-label={`Perbesar ${images[index].alt}`}
-                  className="relative cursor-pointer overflow-hidden rounded-xl bg-black/40"
+                  aria-label={`Perbesar ${altText(index)}`}
+                  className={`relative cursor-pointer overflow-hidden rounded-xl bg-black/40 ${className}`}
                 >
                   <Image
-                    src={images[index].src}
-                    alt={images[index].alt}
+                    src={images[index]}
+                    alt={altText(index)}
                     fill
-                    sizes="(min-width: 1025px) 280px, 60vw"
-                    className="object-cover transition-transform duration-700 hover:scale-105"
+                    sizes="(min-width: 1025px) 450px, 90vw"
+                    className="object-cover object-[50%_60%] transition-transform duration-700 hover:scale-105"
                   />
                 </button>
               ))}
@@ -112,7 +114,7 @@ export function GalleryV3({ onVideoPlay, onVideoStop }: { onVideoPlay: () => voi
         className="m-0 h-dvh max-h-none w-full max-w-none bg-black/95 text-white"
       >
         <div className="absolute inset-x-0 top-16 bottom-20">
-          <Image src={images[active].src} alt={images[active].alt} fill sizes="100vw" className="object-contain" />
+          <Image src={images[active]} alt={altText(active)} fill sizes="100vw" className="object-contain" />
         </div>
         <button
           type="button"

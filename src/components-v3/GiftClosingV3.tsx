@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { coupleNames, weddingV3 } from "@/lib/config-v3";
 import { copyV3 } from "@/lib/copy-v3";
-import { PHOTO_SIZES, PinnedPhoto, Reveal, headingClass } from "./ui";
+import { FittedPhoto, PHOTO_SIZES, Reveal, headingClass } from "./ui";
 
 function CopyIconButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -65,7 +65,13 @@ export function GiftV3() {
             {weddingV3.accounts.map((account) => (
               <GiftRow
                 key={account.bank}
-                icon={<Image src={account.logo} alt={account.bank} fill unoptimized className="object-contain p-1" />}
+                icon={
+                  account.logo ? (
+                    <Image src={account.logo} alt={account.bank} fill unoptimized className="object-contain p-1" />
+                  ) : (
+                    <span className="text-[10px] font-bold">{account.bank}</span>
+                  )
+                }
                 title={account.accountHolder}
                 value={account.accountNumber}
                 label={`nomor rekening ${account.bank}`}
@@ -96,13 +102,27 @@ export function GiftV3() {
 export function ClosingV3() {
   return (
     <footer className="relative isolate min-h-svh px-8 pt-24 pb-28 text-center">
-      <PinnedPhoto src={weddingV3.photos.closing} overlay="bg-linear-to-b from-black/85 via-black/35 to-black/60" />
+      <FittedPhoto
+        src={weddingV3.photos.closing}
+        sizes={PHOTO_SIZES}
+        overlay="bg-linear-to-b from-black/70 via-black/30 to-black/70"
+      />
       <Reveal>
         <h2 className={headingClass}>{copyV3.closing.title}</h2>
         <p className="mx-auto mt-4 max-w-sm text-sm leading-6">{copyV3.closing.body}</p>
         <p className="mt-6 font-(family-name:--font-v3-display) text-2xl">{coupleNames}</p>
-        <p className="mt-1 text-sm italic">{weddingV3.hashtag}</p>
       </Reveal>
+      <div className="absolute inset-x-0 bottom-0 flex justify-center bg-ivory px-2 py-1">
+        <div className="relative h-4.5 w-16">
+          <Image
+            src="/image/logo/logo-public.png"
+            alt="Kalit Wedding Org"
+            fill
+            unoptimized
+            className="object-contain"
+          />
+        </div>
+      </div>
     </footer>
   );
 }

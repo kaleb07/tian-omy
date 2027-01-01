@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { copyV3 } from "@/lib/copy-v3";
 
 const roundButtonClass =
-  "flex size-11 cursor-pointer items-center justify-center rounded-full bg-neutral-500/55 text-white backdrop-blur-md transition-colors hover:bg-neutral-500/80";
+  "flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-neutral-600/60 text-white backdrop-blur-md transition-colors hover:bg-neutral-500/80";
 
 function MenuV3() {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -16,7 +16,7 @@ function MenuV3() {
         type="button"
         onClick={() => dialogRef.current?.showModal()}
         aria-label="Buka menu"
-        className="fixed top-5 right-5 z-40 flex h-11 w-24 cursor-pointer items-center justify-center rounded-full bg-neutral-500/50 backdrop-blur-md transition-colors hover:bg-neutral-500/80"
+        className="fixed top-5 right-5 z-40 flex h-11 w-24 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-neutral-600/60 backdrop-blur-md transition-colors hover:bg-neutral-500/80"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5" aria-hidden="true">
           <path d="M4 7h12M7 12h13M4 17h12" />

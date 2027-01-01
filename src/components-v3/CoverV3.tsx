@@ -1,7 +1,6 @@
-import Image from "next/image";
 import { coupleNames, weddingDate, weddingV3 } from "@/lib/config-v3";
 import { copyV3 } from "@/lib/copy-v3";
-import { PHOTO_SIZES, outlineButtonClass } from "./ui";
+import { FittedPhoto, outlineButtonClass } from "./ui";
 
 export function DateLine() {
   return (
@@ -24,21 +23,18 @@ export function CoverV3({
   return (
     <header
       inert={opened}
-      className={`fixed inset-y-0 right-0 z-50 w-full overflow-hidden bg-[#242424] transition-[translate,visibility] duration-1000 ease-in-out motion-reduce:duration-0 min-[1025px]:w-125 ${
+      className={`fixed inset-0 isolate z-50 overflow-hidden bg-[#242424] transition-[translate,visibility] duration-1000 ease-in-out motion-reduce:duration-0 ${
         opened ? "invisible -translate-y-full" : "visible translate-y-0"
       }`}
     >
-      <Image
-        src={weddingV3.photos.cover}
-        alt=""
-        fill
+      <FittedPhoto
         priority
-        sizes={PHOTO_SIZES}
-        className="object-cover"
+        src={weddingV3.photos.cover}
+        sizes="100vw"
+        overlay="bg-linear-to-b from-black/60 via-black/20 to-black/75"
       />
-      <div className="absolute inset-0 bg-linear-to-b from-black/60 via-black/20 to-black/75" />
 
-      <div className="relative flex h-svh flex-col items-center justify-between overflow-y-auto px-8 py-11 text-center">
+      <div className="relative mx-auto flex h-svh max-w-125 flex-col items-center justify-between overflow-y-auto px-8 py-11 text-center">
         <div className="flex w-full flex-col items-center">
           <DateLine />
           <p className="mt-12 text-xs font-medium tracking-[0.3em] uppercase">{copyV3.cover.kicker}</p>

@@ -1,17 +1,15 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { weddingConfig } from "@/lib/config";
 import { weddingV3 } from "@/lib/config-v3";
 import { copyV3 } from "@/lib/copy-v3";
-import { PinnedPhoto, Reveal, headingClass, outlineButtonClass } from "./ui";
+import { PinnedSlideshow, Reveal, headingClass, outlineButtonClass } from "./ui";
 
 type Attendance = "Yes" | "No";
 type Wish = { name: string; message: string; attendance?: string; timeAgo: string };
 type WishesStatus = "loading" | "ready" | "error" | "notConfigured";
 
 const PAGE_SIZE = 5;
-const MAX_GUESTS = 5;
 const fieldClass =
   "mt-2 w-full rounded-lg border border-white/50 bg-white/20 px-3 py-2.5 text-base text-white outline-none focus:border-white focus:bg-white/30";
 
@@ -30,7 +28,6 @@ function RsvpForm({ guestName, onSent }: { guestName: string; onSent: () => void
   const [name, setName] = useState(guestName);
   const [message, setMessage] = useState("");
   const [attendance, setAttendance] = useState<Attendance | null>(null);
-  const [guestCount, setGuestCount] = useState(1);
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
 
@@ -43,14 +40,13 @@ function RsvpForm({ guestName, onSent }: { guestName: string; onSent: () => void
     setStatus("sending");
     setError("");
     try {
-      const response = await fetch(weddingConfig.rsvpApiPath, {
+      const response = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
           message: message.trim(),
           attendance,
-          guestCount: attendance === "Yes" ? guestCount : undefined,
         }),
       });
       const data = await response.json().catch(() => null);
@@ -76,7 +72,6 @@ function RsvpForm({ guestName, onSent }: { guestName: string; onSent: () => void
           onClick={() => {
             setMessage("");
             setAttendance(null);
-            setGuestCount(1);
             setStatus("idle");
           }}
           className={`mt-5 ${outlineButtonClass}`}
@@ -130,22 +125,6 @@ function RsvpForm({ guestName, onSent }: { guestName: string; onSent: () => void
           ))}
         </div>
       </fieldset>
-      {attendance === "Yes" && (
-        <label>
-          {copy.guestCount}
-          <select
-            value={guestCount}
-            onChange={(event) => setGuestCount(Number(event.target.value))}
-            className={`${fieldClass} *:text-black`}
-          >
-            {Array.from({ length: MAX_GUESTS }, (_, i) => (
-              <option key={i} value={i + 1}>
-                {i + 1}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
       {error && (
         <p role="alert" className="rounded-lg bg-black/50 px-3 py-2">
           {error}
@@ -168,7 +147,7 @@ function Wishes({ refreshKey }: { refreshKey: number }) {
     let cancelled = false;
     async function load() {
       try {
-        const response = await fetch(weddingConfig.messagesApiPath, { cache: "no-store" });
+        const response = await fetch("/api/messages", { cache: "no-store" });
         const data = await response.json().catch(() => null);
         if (cancelled) return;
         if (!response.ok || !data?.ok) {
@@ -246,7 +225,7 @@ export function RsvpWishesV3({ guestName }: { guestName: string }) {
   const [refreshKey, setRefreshKey] = useState(0);
   return (
     <section id="rsvp" className="relative isolate min-h-svh px-6 py-28">
-      <PinnedPhoto src={weddingV3.photos.rsvp} overlay="bg-black/60" />
+      <PinnedSlideshow photos={weddingV3.photos.slideshow} overlay="bg-black/60" />
       <Reveal className="mb-8 text-center">
         <h2 className={headingClass}>{copyV3.rsvp.title}</h2>
         <p className="mx-auto mt-4 max-w-xs text-sm leading-6">{copyV3.rsvp.subtitle}</p>
