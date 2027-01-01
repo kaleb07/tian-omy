@@ -97,6 +97,28 @@ body {
   }
 }
 
+/* Siklus 18 detik untuk 3 foto: pudar masuk 1,5 dtk, tampil sampai dtk ke-6, pudar keluar 1,5 dtk. */
+@keyframes slideshow-zoom-in {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  8.333% {
+    opacity: 1;
+  }
+  33.333% {
+    opacity: 1;
+  }
+  41.667% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
 @keyframes vinyl-spin {
   to {
     transform: rotate(360deg);
