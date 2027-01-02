@@ -67,8 +67,8 @@ export const copyV3 = {
     empty: "Belum ada ucapan. Jadilah yang pertama mengirimkan doa.",
     error: "Ucapan belum bisa dimuat. Silakan muat ulang halaman.",
     notConfigured: "Ucapan para tamu akan tampil di sini.",
-    previous: "← Sebelumnya",
-    next: "Berikutnya →",
+    previous: "← Previous",
+    next: "Next →",
   },
   gift: {
     title: "Wedding Gift",

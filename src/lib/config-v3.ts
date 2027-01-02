@@ -67,7 +67,7 @@ export const weddingV3 = {
     cover: "https://res.cloudinary.com/pexmn9ro/image/upload/v1798812545/galeri-9.jpg",
     // Panel kiri di desktop setelah undangan dibuka.
     desktopPanel: "https://res.cloudinary.com/pexmn9ro/image/upload/v1798812555/galeri-7.jpg",
-    hero: "https://res.cloudinary.com/pexmn9ro/image/upload/v1798812519/galeri-3.jpg",
+    hero: "https://res.cloudinary.com/pexmn9ro/image/upload/v1798812504/galeri-2.jpg",
     // Latar love story, acara, dan RSVP; muncul bergantian (harus tepat 3 foto).
     slideshow: [
       "https://res.cloudinary.com/pexmn9ro/image/upload/v1798812504/galeri-2.jpg",
@@ -78,23 +78,27 @@ export const weddingV3 = {
     closing: "https://res.cloudinary.com/pexmn9ro/image/upload/v1798812530/galeri-8.jpg",
   },
 
+  // focusY: posisi vertikal potongan foto supaya wajah tetap terlihat di layar pendek.
   loveStory: [
     {
       title: "Awal Pertemuan",
       period: "Cilegon, masa kecil",
       photo: "https://res.cloudinary.com/pexmn9ro/image/upload/v1798812545/galeri-9.jpg",
+      focusY: "28%",
       body: "Kisah kami berawal di Cilegon, saat kami masih anak-anak. Kala itu, kami belum mengenal arti cinta, apalagi menyangka bahwa kelak akan berjalan bersama. Ketika sang gadis kecil duduk di kelas 2 SD, ia dan keluarganya pulang kampung ke Toba. Jarak pun memisahkan, dan kami menjalani hidup masing-masing.",
     },
     {
       title: "Dipertemukan Kembali",
       period: "Toba, 2022",
       photo: "https://res.cloudinary.com/pexmn9ro/image/upload/v1798812550/galeri-10.jpg",
+      focusY: "38%",
       body: "Bertahun-tahun berlalu, Tuhan mempertemukan kami kembali saat Jerry dan keluarga pulang kampung ke Toba. Dengan niat baik, kedua keluarga sengaja mendekatkan kami. Berawal dari perjodohan sederhana, kami pun sepakat untuk menjalaninya, saling mengenal kembali, hingga perlahan tumbuh rasa yang tak pernah kami duga.",
     },
     {
       title: "Menuju Selamanya",
       period: "2026 – 2027",
       photo: "https://res.cloudinary.com/pexmn9ro/image/upload/v1798812540/galeri-4.jpg",
+      focusY: "32%",
       body: "Setelah melewati waktu dan proses bersama, pada tahun 2026 kami memantapkan hati untuk berkomitmen. Dengan restu keluarga dan penyertaan Tuhan, kami akan mengikat janji suci pernikahan di tahun 2027.",
     },
   ],
