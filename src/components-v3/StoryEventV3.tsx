@@ -1,6 +1,6 @@
 "use client";
 
-import { weddingDate, weddingV3, type EventV3 } from "@/lib/config-v3";
+import { coupleNames, weddingDate, weddingV3, type EventV3 } from "@/lib/config-v3";
 import { copyV3 } from "@/lib/copy-v3";
 import { useCountdown } from "@/lib/useCountdown";
 import { LoveStoryV3 } from "./LoveStoryV3";
@@ -69,6 +69,11 @@ export function StoryEventV3() {
       <PinnedSlideshow photos={weddingV3.photos.slideshow} overlay="bg-black/65" />
 
       <LoveStoryV3 />
+
+      <div className="flex items-center gap-3 px-6 pt-10">
+        <div className="h-px flex-1 bg-white/80" />
+        <p className="font-(family-name:--font-v3-display) text-xl">{coupleNames}</p>
+      </div>
 
       <section id="event" className="flex flex-col items-center gap-16 px-6 pt-16 pb-28 text-center">
         <Reveal className="flex w-full flex-col items-center">

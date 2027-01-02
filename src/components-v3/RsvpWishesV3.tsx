@@ -23,6 +23,36 @@ function timeAgo(timestamp?: string) {
   return format.format(Math.round(minutes / 1440), "day");
 }
 
+// Lingkaran bergerigi 12 sudut, seperti lencana verifikasi.
+const BADGE_POINTS = Array.from({ length: 24 }, (_, i) => {
+  const radius = i % 2 === 0 ? 11 : 9;
+  const angle = (i * Math.PI) / 12;
+  return `${(12 + radius * Math.sin(angle)).toFixed(2)},${(12 - radius * Math.cos(angle)).toFixed(2)}`;
+}).join(" ");
+
+function AttendanceBadge({ attendance }: { attendance?: string }) {
+  if (attendance !== "Yes" && attendance !== "No") return null;
+  const attending = attendance === "Yes";
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      role="img"
+      aria-label={attending ? copyV3.rsvp.yes : copyV3.rsvp.no}
+      className={`ml-1.5 inline-block size-4.5 align-[-0.25em] ${attending ? "text-green-600" : "text-red-600"}`}
+    >
+      <polygon points={BADGE_POINTS} fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path
+        d={attending ? "m7.5 12.5 3 3 6-6.5" : "m8.5 8.5 7 7m0-7-7 7"}
+        fill="none"
+        stroke="white"
+        strokeWidth="2.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function RsvpForm({ guestName, onSent }: { guestName: string; onSent: () => void }) {
   const copy = copyV3.rsvp;
   const [name, setName] = useState(guestName);
@@ -137,6 +167,63 @@ function RsvpForm({ guestName, onSent }: { guestName: string; onSent: () => void
   );
 }
 
+/** Tiga halaman di sekitar halaman aktif, ditambah halaman pertama dan terakhir; null berarti "...". */
+function visiblePages(page: number, pageCount: number) {
+  const start = Math.max(0, Math.min(page - 1, pageCount - 3));
+  const end = Math.min(start + 3, pageCount);
+  const pages: (number | null)[] = Array.from({ length: end - start }, (_, i) => start + i);
+  if (start > 1) pages.unshift(null);
+  if (start > 0) pages.unshift(0);
+  if (end < pageCount - 1) pages.push(null);
+  if (end < pageCount) pages.push(pageCount - 1);
+  return pages;
+}
+
+function Pagination({
+  page,
+  pageCount,
+  onChange,
+}: {
+  page: number;
+  pageCount: number;
+  onChange: (page: number) => void;
+}) {
+  const buttonClass = "min-h-11 min-w-5 cursor-pointer min-[390px]:min-w-6 disabled:cursor-default disabled:opacity-40";
+  return (
+    <nav aria-label="Halaman ucapan" className="mt-5 flex items-center justify-center gap-1 text-xs whitespace-nowrap tabular-nums min-[390px]:text-sm">
+      <button type="button" disabled={page === 0} onClick={() => onChange(page - 1)} className={`mr-1 ${buttonClass}`}>
+        {copyV3.wishes.previous}
+      </button>
+      {visiblePages(page, pageCount).map((item, index) =>
+        item === null ? (
+          <span key={`gap-${index}`} className="text-white/70">
+            ...
+          </span>
+        ) : (
+          <button
+            key={item}
+            type="button"
+            onClick={() => onChange(item)}
+            aria-label={`Halaman ${item + 1}`}
+            aria-current={item === page ? "page" : undefined}
+            className={`${buttonClass} ${item === page ? "font-bold underline underline-offset-4" : "text-white/75"}`}
+          >
+            {item + 1}
+          </button>
+        ),
+      )}
+      <button
+        type="button"
+        disabled={page === pageCount - 1}
+        onClick={() => onChange(page + 1)}
+        className={`ml-1 ${buttonClass}`}
+      >
+        {copyV3.wishes.next}
+      </button>
+    </nav>
+  );
+}
+
 function Wishes({ refreshKey }: { refreshKey: number }) {
   const copy = copyV3.wishes;
   const [wishes, setWishes] = useState<Wish[]>([]);
@@ -185,38 +272,14 @@ function Wishes({ refreshKey }: { refreshKey: number }) {
           <li key={page * PAGE_SIZE + index} className="rounded-2xl border border-white/80 bg-black/20 px-4 py-3">
             <p className="text-sm font-semibold break-words">
               {wish.name}
-              {wish.attendance === "Yes" && (
-                <span className="ml-2 text-xs font-normal text-white/80">✓ {copyV3.rsvp.yes}</span>
-              )}
+              <AttendanceBadge attendance={wish.attendance} />
             </p>
             <p className="mt-1 text-sm leading-6 break-words whitespace-pre-line">{wish.message}</p>
             {wish.timeAgo && <p className="mt-1 text-xs text-white/75">{wish.timeAgo}</p>}
           </li>
         ))}
       </ul>
-      {pageCount > 1 && (
-        <div className="mt-5 flex items-center justify-between text-xs">
-          <button
-            type="button"
-            disabled={page === 0}
-            onClick={() => setPage(page - 1)}
-            className="min-h-11 cursor-pointer disabled:opacity-40"
-          >
-            {copy.previous}
-          </button>
-          <span className="tabular-nums">
-            {page + 1} / {pageCount}
-          </span>
-          <button
-            type="button"
-            disabled={page === pageCount - 1}
-            onClick={() => setPage(page + 1)}
-            className="min-h-11 cursor-pointer disabled:opacity-40"
-          >
-            {copy.next}
-          </button>
-        </div>
-      )}
+      {pageCount > 1 && <Pagination page={page} pageCount={pageCount} onChange={setPage} />}
     </div>
   );
 }
